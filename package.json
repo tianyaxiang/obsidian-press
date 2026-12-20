@@ -1,6 +1,6 @@
 {
   "name": "obsidian-press",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "ObsidianPress — 按模版导出 PDF 和公众号格式",
   "main": "main.js",
   "scripts": {
