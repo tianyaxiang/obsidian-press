@@ -360,7 +360,7 @@ async function openInDefaultBrowser(fullPath: string): Promise<boolean> {
   } | undefined;
 
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-var-requires -- Electron shell is loaded dynamically on desktop at runtime.
     const electron = require('electron');
     shell = electron.shell || electron.remote?.shell;
   } catch (e) {

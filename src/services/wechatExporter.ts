@@ -415,11 +415,11 @@ function copyUsingSelection(html: string): boolean {
     selection.getRangeAt(index).cloneRange()
   ));
   const { anchorNode, anchorOffset, focusNode, focusOffset } = selection;
-  const temp = document.createElement('div');
+  const temp = createDiv('op-copy-staging');
 
   try {
-    temp.innerHTML = html;
-    temp.style.cssText = 'position:fixed;top:-10000px;left:-10000px;';
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    temp.append(...Array.from(parsed.body.childNodes));
     document.body.appendChild(temp);
 
     const range = document.createRange();

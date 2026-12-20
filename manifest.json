@@ -1,8 +1,8 @@
 {
   "id": "neurapress",
   "name": "NeuraPress",
-  "version": "1.0.3",
-  "minAppVersion": "1.4.0",
+  "version": "1.0.4",
+  "minAppVersion": "1.7.2",
   "description": "Export Markdown notes to styled PDFs and WeChat Official Account articles with 50+ designer templates and one-click draft publishing.",
   "author": "NeuraPress",
   "authorUrl": "https://github.com/tianyaxiang",

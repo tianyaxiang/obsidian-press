@@ -24,7 +24,7 @@ export class PreviewView {
   statusEl: HTMLElement | null = null;
   exportButtons: HTMLButtonElement[] = [];
   private renderVersion = 0;
-  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private refreshTimer: number | null = null;
   private forceNextRefresh = false;
   private sourcePath: string | null = null;
   // Template, note and text currently shown, and the ones being rendered; used to skip identical work.
@@ -94,7 +94,7 @@ export class PreviewView {
     const contentArea = wrapper.createDiv('op-preview-content-area');
     this.loadingEl = contentArea.createDiv('op-loading-spinner');
     this.loadingEl.setText('正在生成预览…');
-    this.loadingEl.style.display = 'none';
+    this.loadingEl.toggleClass('is-visible', false);
     this.iframeEl = contentArea.createEl('iframe', {
       cls: 'op-preview-iframe',
       attr: { sandbox: 'allow-same-origin', title: '文档排版预览' },
@@ -111,8 +111,8 @@ export class PreviewView {
     this.renderVersion++;
     this.pendingKey = null;
     this.forceNextRefresh = this.forceNextRefresh || force;
-    if (this.refreshTimer !== null) clearTimeout(this.refreshTimer);
-    this.refreshTimer = setTimeout(() => {
+    if (this.refreshTimer !== null) window.clearTimeout(this.refreshTimer);
+    this.refreshTimer = window.setTimeout(() => {
       this.refreshTimer = null;
       void this.refresh();
     }, 250);
@@ -127,7 +127,7 @@ export class PreviewView {
 
   async refresh(force = false) {
     if (this.refreshTimer !== null) {
-      clearTimeout(this.refreshTimer);
+      window.clearTimeout(this.refreshTimer);
       this.refreshTimer = null;
     }
     force = force || this.forceNextRefresh;
@@ -143,7 +143,7 @@ export class PreviewView {
 
     const version = ++this.renderVersion;
     this.pendingKey = key;
-    if (this.loadingEl && this.renderedKey === null) this.loadingEl.style.display = 'flex';
+    if (this.loadingEl && this.renderedKey === null) this.loadingEl.toggleClass('is-visible', true);
     this.setStatus('更新中…');
 
     try {
@@ -183,7 +183,7 @@ export class PreviewView {
     } finally {
       if (version === this.renderVersion && iframe === this.iframeEl) {
         this.pendingKey = null;
-        if (this.loadingEl) this.loadingEl.style.display = 'none';
+        if (this.loadingEl) this.loadingEl.toggleClass('is-visible', false);
       }
     }
   }
@@ -198,7 +198,9 @@ export class PreviewView {
     const article = this.renderedTemplateId === templateId ? doc?.querySelector(ARTICLE_SELECTOR) : null;
     if (doc && article) {
       // Replacing only the article keeps the scroll position and avoids a full page reload while typing.
-      article.innerHTML = html;
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
+      const nodes = Array.from(parsed.body.childNodes).map((node) => doc.importNode(node, true));
+      article.replaceChildren(...nodes);
       if (!sameSource && doc.scrollingElement) doc.scrollingElement.scrollTop = 0;
       return;
     }
@@ -250,7 +252,7 @@ export class PreviewView {
 
   dispose() {
     this.renderVersion++;
-    if (this.refreshTimer !== null) clearTimeout(this.refreshTimer);
+    if (this.refreshTimer !== null) window.clearTimeout(this.refreshTimer);
     this.refreshTimer = null;
     this.forceNextRefresh = false;
     this.iframeEl = null;
