@@ -1,0 +1,22 @@
+name: Feature Request / 功能或模版建议
+description: Suggest a new template, export format, or enhancement / 提出新模版或功能优化建议
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case / 使用场景
+      description: Describe the publishing or formatting need. / 描述你的写作、排版或发布场景。
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution / 期望方案
+      description: Describe how NeuraPress should support this. / 描述你希望插件如何支持。
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context (Optional) / 补充说明（可选）

@@ -1,0 +1,49 @@
+name: Bug Report / 问题反馈
+description: Report a bug or unexpected behavior / 反馈排版、导出或发布过程中的异常
+labels: ['bug']
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description / 问题描述
+      description: Describe what happened and what you expected. / 请清晰描述遇到的问题及预期行为。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      placeholder: |
+        1. Select template / 选择模版
+        2. Preview or Export (PDF / WeChat) / 预览或导出
+        3. Observe issue / 出现的问题
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin Version / 插件版本
+      placeholder: e.g. 1.0.2
+    validations:
+      required: true
+  - type: input
+    id: obsidian-version
+    attributes:
+      label: Obsidian Version / Obsidian 版本
+      placeholder: e.g. 1.7.2
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / 运行平台
+      options:
+        - macOS
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or Console Logs (Optional) / 截图或控制台报错（可选）

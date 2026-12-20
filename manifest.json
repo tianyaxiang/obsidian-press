@@ -1,0 +1,10 @@
+{
+  "id": "neurapress",
+  "name": "NeuraPress",
+  "version": "1.0.2",
+  "minAppVersion": "1.4.0",
+  "description": "Export Markdown notes to styled PDFs and WeChat Official Account articles with 50+ designer templates and one-click draft publishing (50+ 精美模版，一键导出 PDF 与微信公众号排版/草稿箱).",
+  "author": "NeuraPress",
+  "authorUrl": "https://neurapress.com",
+  "isDesktopOnly": true
+}

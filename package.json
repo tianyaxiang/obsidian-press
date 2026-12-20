@@ -1,0 +1,50 @@
+{
+  "name": "obsidian-press",
+  "version": "1.0.2",
+  "description": "ObsidianPress — 按模版导出 PDF 和公众号格式",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "build:zip": "pnpm run build && node scripts/package-release.mjs",
+    "release": "pnpm run build:zip",
+    "version": "node scripts/version-bump.mjs && git add manifest.json versions.json"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "wechat",
+    "pdf",
+    "markdown",
+    "publishing",
+    "neurapress"
+  ],
+  "homepage": "https://github.com/tianyaxiang/obsidian-press#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tianyaxiang/obsidian-press.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tianyaxiang/obsidian-press/issues"
+  },
+  "author": "NeuraPress",
+  "license": "MIT",
+  "dependencies": {
+    "rehype-katex": "^7.0.0",
+    "rehype-raw": "^7.0.0",
+    "rehype-stringify": "^10.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.0",
+    "unified": "^11.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^16.11.29",
+    "esbuild": "0.17.3",
+    "obsidian": "latest",
+    "tslib": "2.4.0",
+    "typescript": "4.9.5"
+  }
+}
