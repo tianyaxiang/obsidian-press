@@ -108,6 +108,7 @@ function runBrowserChecks() {
     writeFileSync(fixturePath, `<!DOCTYPE html><meta charset="UTF-8"><p id="original">Original selection</p><script>${outputFiles[0].text}</script><script>${fixtureScript}</script>`);
     const dom = execFileSync(browser, [
       '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+      ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
       `--user-data-dir=${join(fixtureDir, 'profile')}`,
       '--virtual-time-budget=3000', '--dump-dom', pathToFileURL(fixturePath).href,
     ], { encoding: 'utf8', timeout: 20000, maxBuffer: 2 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });

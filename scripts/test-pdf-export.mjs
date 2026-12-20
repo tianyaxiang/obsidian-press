@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { dirname, resolve, win32 } from 'node:path';
+import { dirname, posix, resolve, win32 } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
@@ -39,7 +39,7 @@ function createExportHarness({ root = String.raw`C:\Users\Alice\知识 #1 100%`,
     async list() { return { files: [] }; }
     async write(path, content) { files.set(path, content); }
     async remove(path) { files.delete(path); }
-    getFullPath(path) { return windows ? win32.join(root, path) : resolve(root, path); }
+    getFullPath(path) { return windows ? win32.join(root, path) : posix.join(root, path); }
   }
   const adapter = new FileSystemAdapter();
   const module = { exports: {} };
