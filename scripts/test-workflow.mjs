@@ -188,7 +188,24 @@ test('empty or missing documents produce a useful message without opening a brow
 });
 
 function textElement() {
-  return { text: '', style: {}, setText(text) { this.text = text; }, setAttr() {}, toggleClass() {} };
+  const classes = new Set();
+  return {
+    text: '',
+    style: {},
+    classes,
+    setText(text) { this.text = text; },
+    setAttr() {},
+    toggleClass(cls, force) {
+      if (force === undefined) {
+        if (classes.has(cls)) classes.delete(cls);
+        else classes.add(cls);
+      } else if (force) {
+        classes.add(cls);
+      } else {
+        classes.delete(cls);
+      }
+    },
+  };
 }
 
 class TFile {
@@ -213,7 +230,14 @@ function createPreviewHarness(renderer, { iframeDocument } = {}) {
   }, {
     setTimeout(callback) { const id = ++nextTimerId; pendingTimers.set(id, callback); return id; },
     clearTimeout(id) { pendingTimers.delete(id); },
-    window: { open(url) { opened.push(url); } },
+    DOMParser: class {
+      parseFromString(html) { return { body: { childNodes: [html] } }; }
+    },
+    window: {
+      open(url) { opened.push(url); },
+      setTimeout(callback) { const id = ++nextTimerId; pendingTimers.set(id, callback); return id; },
+      clearTimeout(id) { pendingTimers.delete(id); },
+    },
   });
   const settings = { selectedTemplateId: 'template' };
   const preview = new PreviewView({
@@ -302,7 +326,7 @@ test('preview errors render as escaped text and restore the loading state', asyn
   await harness.preview.refresh();
   assert.match(harness.writes[0].html, /&lt;img/);
   assert.doesNotMatch(harness.writes[0].html, /<img/);
-  assert.equal(harness.preview.loadingEl.style.display, 'none');
+  assert.equal(harness.preview.loadingEl.classes.has('is-visible'), false);
   assert.equal(harness.preview.statusEl.text, '更新失败，请重试');
 });
 
@@ -338,22 +362,26 @@ test('only the first render covers the preview with the loading overlay', async 
   let calls = 0;
   const harness = createPreviewHarness(() => (++calls === 1 ? first.promise : second.promise));
   const initial = harness.preview.refresh();
-  assert.equal(harness.preview.loadingEl.style.display, 'flex');
+  assert.equal(harness.preview.loadingEl.classes.has('is-visible'), true);
   first.resolve('<p>first</p>');
   await initial;
-  assert.equal(harness.preview.loadingEl.style.display, 'none');
+  assert.equal(harness.preview.loadingEl.classes.has('is-visible'), false);
   harness.setSource({ file: { path: 'first.md', basename: 'first' }, markdown: 'typing' });
   const update = harness.preview.refresh();
-  assert.equal(harness.preview.loadingEl.style.display, 'none', 'typing must not flash an overlay');
+  assert.equal(harness.preview.loadingEl.classes.has('is-visible'), false, 'typing must not flash an overlay');
   assert.equal(harness.preview.statusEl.text, '更新中…');
   second.resolve('<p>typing</p>');
   await update;
 });
 
 test('updates the article in place for the same template, keeping or resetting scroll by note', async () => {
-  const article = { innerHTML: '' };
+  const article = {
+    innerHTML: '',
+    replaceChildren(...nodes) { this.innerHTML = nodes.join(''); },
+  };
   const iframeDocument = {
     scrollingElement: { scrollTop: 120 },
+    importNode: node => node,
     querySelector: selector => (selector === '#notion-press-preview > .wechat-article' ? article : null),
   };
   const harness = createPreviewHarness(async markdown => `<p>${markdown}</p>`, { iframeDocument });

@@ -49,6 +49,12 @@ function runBrowserChecks() {
     const fixtureScript = `
       (async () => {
         const results = {};
+        window.createDiv = (cls) => {
+          const el = document.createElement('div');
+          if (typeof cls === 'string') el.className = cls;
+          else if (cls && typeof cls.cls === 'string') el.className = cls.cls;
+          return el;
+        };
         const nativeParser = DOMParser;
         let parseCalls = 0;
         window.DOMParser = class extends nativeParser {
@@ -151,7 +157,8 @@ test('restores the original backward selection after fallback success or failure
 
 test('prepares the HTML only once when falling back from the Clipboard API', options, () => {
   for (const mode of ['false', 'throw', 'true']) {
-    assert.equal(results[mode].parseCalls, 1, mode);
+    // One parse in prepareWeChatHtml + one parse in copyUsingSelection (not re-inlined).
+    assert.equal(results[mode].parseCalls, 2, mode);
   }
 });
 
